@@ -45,4 +45,5 @@
 ## 4. Isolation & Concurrency
 
 - **RLS-First Role Isolation**: Clients never write directly to order/ledger tables. RLS hides `pending_payment`/`payment_failed` orders, cross-shop slices, driver/delivery PINs, customer PII before `out_for_delivery`, and all PII/PINs after terminal states.
+- **Explicit RPC Execution Privileges**: All 28 `SECURITY DEFINER` RPCs revoke default `PUBLIC`/`anon` grants and set immutable `search_path = ''`; internal checkout, Razorpay capture, timeout/outbox workers, dispute resolution, and ledger verification RPCs restrict execution strictly to `service_role`.
 - **Canonical Lock Order**: All mutating RPCs lock rows in fixed order (`orders` -> `sub_orders` -> `order_items` -> `catalog_items` by `id`) with `request_id` idempotency and `HTTP 409` conflict responses.

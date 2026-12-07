@@ -1908,8 +1908,8 @@ grant execute on function public.driver_fail_delivery_at_door(uuid, text, uuid) 
 -- -----------------------------------------------------------------------------
 
 create or replace function private.apply_dispute_approval(
-  p_dispute public.order_disputes%rowtype,
-  p_order public.orders%rowtype,
+  p_dispute public.order_disputes,
+  p_order public.orders,
   p_reviewer_note text
 )
 returns integer

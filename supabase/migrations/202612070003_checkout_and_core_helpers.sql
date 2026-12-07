@@ -456,8 +456,8 @@ $$;
 -- Helper: reject a single sub_order (explicit reject, zero-pack, or 5m shop_timeout)
 -- Assumes orders row and sub_orders rows are ALREADY locked in canonical order
 create or replace function private.reject_sub_order_internal(
-  p_order public.orders%rowtype,
-  p_sub_order public.sub_orders%rowtype,
+  p_order public.orders,
+  p_sub_order public.sub_orders,
   p_reason text,
   p_restore_stock boolean,
   p_actor_id uuid,
