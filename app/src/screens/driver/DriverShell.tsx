@@ -1,5 +1,7 @@
+import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { parseRpcError } from '../../lib/errors';
 import { supabase } from '../../lib/supabase';
 import { DriverJob, Profile } from '../../types/domain';
@@ -8,6 +10,7 @@ import { DriverHistoryScreen } from './DriverHistoryScreen';
 import { DriverJobsScreen } from './DriverJobsScreen';
 
 export function DriverShell({ profile }: { profile: Profile }) {
+  const insets = useSafeAreaInsets();
   const [isOnline, setIsOnline] = useState(true);
   const [activeJob, setActiveJob] = useState<DriverJob | null>(null);
   const [tab, setTab] = useState<'work' | 'history'>('work');
@@ -43,15 +46,20 @@ export function DriverShell({ profile }: { profile: Profile }) {
 
   if (loading) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color="#0F766E" />
+      <View style={styles.root}>
+        <StatusBar style="light" />
+        <View style={{ height: insets.top, backgroundColor: '#155E75' }} />
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color="#0F766E" />
+        </View>
       </View>
     );
   }
 
   return (
     <View style={styles.root}>
-      <View style={styles.header}>
+      <StatusBar style="light" />
+      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <View style={{ flex: 1 }}>
           <Text style={styles.headerTitle}>{profile.full_name} (Driver)</Text>
           <Text style={styles.headerSub}>{activeJob ? 'On Active Delivery' : 'Ready for Dispatch'}</Text>

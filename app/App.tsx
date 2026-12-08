@@ -48,30 +48,56 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
+      <AppContent
+        session={session}
+        profile={profile}
+        loading={loading}
+      />
+    </SafeAreaProvider>
+  );
+}
+
+function AppContent({
+  session,
+  profile,
+  loading,
+}: {
+  session: Session | null;
+  profile: Profile | null;
+  loading: boolean;
+}) {
+  if (loading || !session || !profile) {
+    return (
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-        <StatusBar style="auto" />
+        <StatusBar style="dark" />
         {loading ? (
           <View style={styles.center}>
             <ActivityIndicator size="large" color="#0F766E" />
           </View>
         ) : !session ? (
           <LoginScreen />
-        ) : !profile ? (
+        ) : (
           <View style={styles.center}>
             <Text style={styles.err}>Profile not found for this account.</Text>
             <TouchableOpacity style={styles.btn} onPress={() => supabase.auth.signOut()}>
               <Text style={styles.btnText}>Sign Out</Text>
             </TouchableOpacity>
           </View>
-        ) : profile.role === 'customer' ? (
-          <CustomerShell profile={profile} userEmail={session.user.email ?? ''} />
-        ) : profile.role === 'shop' ? (
-          <ShopShell profile={profile} />
-        ) : (
-          <DriverShell profile={profile} />
         )}
       </SafeAreaView>
-    </SafeAreaProvider>
+    );
+  }
+
+  return (
+    <SafeAreaView style={styles.safe} edges={['bottom']}>
+      {profile.role === 'customer' ? (
+        <CustomerShell profile={profile} userEmail={session.user.email ?? ''} />
+      ) : profile.role === 'shop' ? (
+        <ShopShell profile={profile} />
+      ) : (
+        <DriverShell profile={profile} />
+      )}
+    </SafeAreaView>
   );
 }
 

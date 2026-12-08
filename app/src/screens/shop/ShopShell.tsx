@@ -1,5 +1,7 @@
+import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { parseRpcError } from '../../lib/errors';
 import { supabase } from '../../lib/supabase';
 import { Profile, Shop } from '../../types/domain';
@@ -8,6 +10,7 @@ import { ShopHistoryLedgerScreen } from './ShopHistoryLedgerScreen';
 import { ShopOrdersScreen } from './ShopOrdersScreen';
 
 export function ShopShell({ profile }: { profile: Profile }) {
+  const insets = useSafeAreaInsets();
   const [shop, setShop] = useState<Shop | null>(null);
   const [tab, setTab] = useState<'active' | 'history' | 'stock'>('active');
 
@@ -35,15 +38,20 @@ export function ShopShell({ profile }: { profile: Profile }) {
 
   if (!shop) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color="#0F766E" />
+      <View style={styles.root}>
+        <StatusBar style="light" />
+        <View style={{ height: insets.top, backgroundColor: '#1E293B' }} />
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color="#0F766E" />
+        </View>
       </View>
     );
   }
 
   return (
     <View style={styles.root}>
-      <View style={styles.header}>
+      <StatusBar style="light" />
+      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <View style={{ flex: 1 }}>
           <Text style={styles.headerTitle}>{shop.name}</Text>
           <Text style={styles.headerSub}>{shop.category} · Shop Dashboard</Text>

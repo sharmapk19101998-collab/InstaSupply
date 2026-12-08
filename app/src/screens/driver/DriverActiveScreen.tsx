@@ -253,115 +253,136 @@ export function DriverActiveScreen({ job, onRefresh }: Props) {
                   ))}
                 </View>
 
-                {stop.sub_order_status !== 'handed_over' && (
-                  <View style={{ gap: 8, marginTop: 4 }}>
-                    {!stop.arrived_at ? (
-                      <TouchableOpacity
-                        style={styles.secondaryBtn}
-                        disabled={busyKey !== null}
-                        onPress={() =>
-                          runRpc(`arr-${stop.sub_order_id}`, 'driver_arrive_at_shop', {
-                            p_sub_order_id: stop.sub_order_id,
-                            p_request_id: newRequestId(),
-                          })
-                        }
-                      >
-                        <Text style={styles.secondaryBtnText}>Arrived at Shop</Text>
-                      </TouchableOpacity>
-                    ) : (
-                      <View style={{ gap: 6 }}>
-                        <Text style={styles.arrivedTag}>Arrived at shop counter</Text>
-                        {unavailableDeadlineIso && (
-                          <CountdownBadge
-                            deadlineIso={unavailableDeadlineIso}
-                            prefix="Unavailable report unlocks in"
-                            expiredLabel="Shop Unavailable button unlocked"
-                          />
-                        )}
-                      </View>
-                    )}
-
-                    {stop.sub_order_status === 'ready_for_pickup' && (
-                      <View style={styles.pinEntryCard}>
-                        <Text style={styles.pinLabel}>
-                          Enter 4-Digit Shop Pickup PIN (Manifest v{stop.manifest_version})
-                        </Text>
-                        <View style={styles.pinRow}>
-                          <TextInput
-                            style={styles.pinInput}
-                            value={pickupPins[stop.sub_order_id] ?? ''}
-                            onChangeText={(t) =>
-                              setPickupPins((prev) => ({ ...prev, [stop.sub_order_id]: t }))
-                            }
-                            keyboardType="number-pad"
-                            maxLength={4}
-                            placeholder="0000"
-                          />
-                          <TouchableOpacity
-                            style={styles.primaryBtn}
-                            disabled={busyKey !== null}
-                            onPress={() =>
-                              runRpc(`pin-${stop.sub_order_id}`, 'driver_confirm_pickup_pin', {
-                                p_sub_order_id: stop.sub_order_id,
-                                p_pickup_pin: pickupPins[stop.sub_order_id] ?? '',
-                                p_expected_manifest_version: stop.manifest_version,
-                                p_request_id: newRequestId(),
-                              })
-                            }
-                          >
-                            <Text style={styles.primaryBtnText}>Confirm Handoff</Text>
-                          </TouchableOpacity>
+                {stop.sub_order_status !== 'handed_over' && (() => {
+                  const hasArrived = Boolean(stop.arrived_at);
+                  const canEditPin = hasArrived && busyKey === null;
+                  return (
+                    <View style={{ gap: 8, marginTop: 4 }}>
+                      {!hasArrived ? (
+                        <TouchableOpacity
+                          style={styles.secondaryBtn}
+                          disabled={busyKey !== null}
+                          onPress={() =>
+                            runRpc(`arr-${stop.sub_order_id}`, 'driver_arrive_at_shop', {
+                              p_sub_order_id: stop.sub_order_id,
+                              p_request_id: newRequestId(),
+                            })
+                          }
+                        >
+                          <Text style={styles.secondaryBtnText}>Arrived at Shop</Text>
+                        </TouchableOpacity>
+                      ) : (
+                        <View style={{ gap: 6 }}>
+                          <View style={styles.arrivedCompletedBadge}>
+                            <Text style={styles.arrivedCompletedText}>✓ Arrived at Shop</Text>
+                          </View>
+                          {unavailableDeadlineIso && (
+                            <CountdownBadge
+                              deadlineIso={unavailableDeadlineIso}
+                              prefix="Unavailable report unlocks in"
+                              expiredLabel="Shop Unavailable button unlocked"
+                            />
+                          )}
                         </View>
+                      )}
 
-                        <View style={styles.rowGap}>
-                          <TouchableOpacity
-                            style={styles.warnBtn}
-                            onPress={() => {
-                              setNoteText('');
-                              setNoteModal({
-                                mode: 'flag_mismatch',
-                                targetId: stop.sub_order_id,
-                                title: `Flag Mismatch at ${stop.shop_name}`,
-                              });
-                            }}
-                          >
-                            <Text style={styles.warnBtnText}>Flag Mismatch</Text>
-                          </TouchableOpacity>
-                          <TouchableOpacity
-                            style={styles.dangerBtn}
-                            onPress={() => {
-                              setNoteText('');
-                              setNoteModal({
-                                mode: 'abort_dispute',
-                                targetId: stop.sub_order_id,
-                                title: `Abort Pickup Dispute (${stop.shop_name})`,
-                              });
-                            }}
-                          >
-                            <Text style={styles.dangerBtnText}>Abort: Handoff Dispute</Text>
-                          </TouchableOpacity>
+                      {stop.sub_order_status === 'ready_for_pickup' && (
+                        <View style={styles.pinEntryCard}>
+                          <Text style={styles.pinLabel}>
+                            Enter 4-Digit Shop Pickup PIN (Manifest v{stop.manifest_version})
+                          </Text>
+                          {!hasArrived && (
+                            <Text style={styles.pinGateHint}>
+                              Tap &quot;Arrived at Shop&quot; above first to unlock PIN handoff.
+                            </Text>
+                          )}
+                          <View style={styles.pinRow}>
+                            <TextInput
+                              style={[styles.pinInput, !hasArrived && styles.pinInputDisabled]}
+                              value={pickupPins[stop.sub_order_id] ?? ''}
+                              onChangeText={(t) =>
+                                setPickupPins((prev) => ({ ...prev, [stop.sub_order_id]: t }))
+                              }
+                              editable={canEditPin}
+                              keyboardType="number-pad"
+                              maxLength={4}
+                              textAlign="center"
+                              placeholder="• • • •"
+                              placeholderTextColor="#94A3B8"
+                            />
+                            <TouchableOpacity
+                              style={[styles.primaryBtn, !hasArrived && styles.primaryBtnDisabled]}
+                              disabled={!hasArrived || busyKey !== null}
+                              onPress={() =>
+                                runRpc(`pin-${stop.sub_order_id}`, 'driver_confirm_pickup_pin', {
+                                  p_sub_order_id: stop.sub_order_id,
+                                  p_pickup_pin: pickupPins[stop.sub_order_id] ?? '',
+                                  p_expected_manifest_version: stop.manifest_version,
+                                  p_request_id: newRequestId(),
+                                })
+                              }
+                            >
+                              <Text
+                                style={[
+                                  styles.primaryBtnText,
+                                  !hasArrived && styles.primaryBtnTextDisabled,
+                                ]}
+                              >
+                                Confirm Handoff
+                              </Text>
+                            </TouchableOpacity>
+                          </View>
+
+                          <View style={styles.rowGap}>
+                            <TouchableOpacity
+                              style={styles.warnBtn}
+                              onPress={() => {
+                                setNoteText('');
+                                setNoteModal({
+                                  mode: 'flag_mismatch',
+                                  targetId: stop.sub_order_id,
+                                  title: `Flag Mismatch at ${stop.shop_name}`,
+                                });
+                              }}
+                            >
+                              <Text style={styles.warnBtnText}>Flag Mismatch</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                              style={styles.dangerBtn}
+                              onPress={() => {
+                                setNoteText('');
+                                setNoteModal({
+                                  mode: 'abort_dispute',
+                                  targetId: stop.sub_order_id,
+                                  title: `Abort Pickup Dispute (${stop.shop_name})`,
+                                });
+                              }}
+                            >
+                              <Text style={styles.dangerBtnText}>Abort: Handoff Dispute</Text>
+                            </TouchableOpacity>
+                          </View>
                         </View>
-                      </View>
-                    )}
+                      )}
 
-                    {canReportUnavailable && (
-                      <TouchableOpacity
-                        style={styles.dangerBtn}
-                        disabled={busyKey !== null}
-                        onPress={() =>
-                          runRpc(
-                            `unavail-${stop.sub_order_id}`,
-                            'driver_report_shop_unavailable',
-                            { p_sub_order_id: stop.sub_order_id, p_request_id: newRequestId() },
-                            true,
-                          )
-                        }
-                      >
-                        <Text style={styles.dangerBtnText}>Report Shop Closed / Unavailable</Text>
-                      </TouchableOpacity>
-                    )}
-                  </View>
-                )}
+                      {canReportUnavailable && (
+                        <TouchableOpacity
+                          style={styles.dangerBtn}
+                          disabled={busyKey !== null}
+                          onPress={() =>
+                            runRpc(
+                              `unavail-${stop.sub_order_id}`,
+                              'driver_report_shop_unavailable',
+                              { p_sub_order_id: stop.sub_order_id, p_request_id: newRequestId() },
+                              true,
+                            )
+                          }
+                        >
+                          <Text style={styles.dangerBtnText}>Report Shop Closed / Unavailable</Text>
+                        </TouchableOpacity>
+                      )}
+                    </View>
+                  );
+                })()}
               </View>
             );
           })}
@@ -491,7 +512,9 @@ export function DriverActiveScreen({ job, onRefresh }: Props) {
                   onChangeText={setDeliveryPin}
                   keyboardType="number-pad"
                   maxLength={4}
-                  placeholder="0000"
+                  textAlign="center"
+                  placeholder="• • • •"
+                  placeholderTextColor="#94A3B8"
                 />
                 <TouchableOpacity
                   style={styles.primaryBtn}
@@ -678,24 +701,43 @@ const styles = StyleSheet.create({
   itemList: { backgroundColor: '#F8FAFC', padding: 10, borderRadius: 8, gap: 4 },
   itemLine: { fontSize: 13, color: '#1E293B' },
   arrivedTag: { fontSize: 12, fontWeight: '700', color: '#047857' },
+  arrivedCompletedBadge: {
+    backgroundColor: '#DCFCE7',
+    borderRadius: 8,
+    paddingVertical: 9,
+    paddingHorizontal: 12,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#86EFAC',
+  },
+  arrivedCompletedText: { fontSize: 13, fontWeight: '800', color: '#166534' },
   pinEntryCard: { backgroundColor: '#F8FAFC', padding: 10, borderRadius: 10, gap: 8, borderWidth: 1, borderColor: '#E2E8F0' },
   pinLabel: { fontSize: 12, fontWeight: '700', color: '#334155' },
+  pinGateHint: { fontSize: 12, color: '#64748B', fontWeight: '600' },
   pinRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   pinInput: {
     borderWidth: 1,
     borderColor: '#CBD5E1',
     borderRadius: 8,
-    paddingHorizontal: 14,
+    paddingHorizontal: 10,
     paddingVertical: 10,
     fontSize: 18,
     fontWeight: '800',
-    letterSpacing: 4,
-    width: 110,
+    letterSpacing: 2,
+    width: 128,
     textAlign: 'center',
     backgroundColor: '#FFFFFF',
+    color: '#0F172A',
+  },
+  pinInputDisabled: {
+    backgroundColor: '#E2E8F0',
+    color: '#64748B',
+    opacity: 0.75,
   },
   primaryBtn: { flex: 1, backgroundColor: '#0F766E', borderRadius: 8, paddingVertical: 11, paddingHorizontal: 12, alignItems: 'center' },
+  primaryBtnDisabled: { backgroundColor: '#E2E8F0' },
   primaryBtnText: { color: '#FFFFFF', fontWeight: '800', fontSize: 13 },
+  primaryBtnTextDisabled: { color: '#64748B' },
   secondaryBtn: { backgroundColor: '#E0F2FE', borderRadius: 8, paddingVertical: 10, alignItems: 'center' },
   secondaryBtnText: { color: '#0369A1', fontWeight: '800', fontSize: 13 },
   warnBtn: { flex: 1, backgroundColor: '#FEF3C7', borderRadius: 8, paddingVertical: 10, paddingHorizontal: 10, alignItems: 'center' },

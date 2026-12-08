@@ -50,7 +50,7 @@ export function ShopCatalogScreen({ shopId }: { shopId: string }) {
           </View>
           <View style={styles.controls}>
             <TouchableOpacity
-              style={styles.btn}
+              style={[styles.btn, (busyId === item.id || item.stock_qty <= 0) && styles.btnDisabled]}
               disabled={busyId === item.id || item.stock_qty <= 0}
               onPress={() => setStock(item.id, item.stock_qty - 1)}
             >
@@ -58,7 +58,7 @@ export function ShopCatalogScreen({ shopId }: { shopId: string }) {
             </TouchableOpacity>
             <Text style={styles.qty}>{item.stock_qty}</Text>
             <TouchableOpacity
-              style={styles.btn}
+              style={[styles.btn, busyId === item.id && styles.btnDisabled]}
               disabled={busyId === item.id}
               onPress={() => setStock(item.id, item.stock_qty + 1)}
             >
@@ -78,6 +78,7 @@ const styles = StyleSheet.create({
   price: { fontSize: 12, color: '#475569', marginTop: 2 },
   controls: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   btn: { width: 32, height: 32, borderRadius: 8, backgroundColor: '#0F766E', alignItems: 'center', justifyContent: 'center' },
+  btnDisabled: { opacity: 0.35 },
   btnText: { color: '#FFFFFF', fontWeight: '800', fontSize: 16 },
   qty: { fontSize: 15, fontWeight: '800', minWidth: 26, textAlign: 'center' },
 });

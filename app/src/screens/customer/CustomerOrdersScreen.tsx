@@ -11,8 +11,15 @@ import {
 import { StatusPill } from '../../components/StatusPill';
 import { formatInr, formatTimeShort } from '../../lib/format';
 import { supabase } from '../../lib/supabase';
-import { CustomerOrder, CustomerRefundEntry } from '../../types/domain';
+import { CustomerOrder, CustomerRefundEntry, OrderStatus } from '../../types/domain';
 import { OrderTrackingScreen } from './OrderTrackingScreen';
+
+const TERMINAL_ORDER_STATUSES: ReadonlySet<OrderStatus> = new Set([
+  'delivered',
+  'cancelled',
+  'delivery_failed',
+  'payment_failed',
+]);
 
 interface Props {
   customerId: string;
@@ -127,7 +134,9 @@ export function CustomerOrdersScreen({ customerId, selectedOrderId, onSelectOrde
                   Net Paid: {formatInr(netPaid)}
                   {refunded > 0 ? ` (Refunded ${formatInr(refunded)})` : ''}
                 </Text>
-                <Text style={styles.viewLink}>Track →</Text>
+                <Text style={styles.viewLink}>
+                  {TERMINAL_ORDER_STATUSES.has(order.status) ? 'View Details →' : 'Track →'}
+                </Text>
               </View>
             </TouchableOpacity>
           );

@@ -406,17 +406,24 @@ export function CatalogScreen({
                           <Text style={styles.qtyBtnText}>+</Text>
                         </TouchableOpacity>
                       </View>
-                    ) : (
-                      <TouchableOpacity
-                        style={[styles.addBtn, (!shop.is_open || item.stock_qty === 0) && styles.qtyDisabled]}
-                        disabled={isBusy || !shop.is_open || item.stock_qty === 0}
-                        onPress={() => updateCartQuantity(item.id, 1)}
-                      >
-                        <Text style={styles.addBtnText}>
-                          {!shop.is_open ? 'Closed' : item.stock_qty === 0 ? 'Out' : 'Add'}
-                        </Text>
-                      </TouchableOpacity>
-                    )}
+                    ) : (() => {
+                      const isUnavailable = !shop.is_open || item.stock_qty === 0;
+                      return (
+                        <TouchableOpacity
+                          style={[
+                            styles.addBtn,
+                            isUnavailable && styles.addBtnDisabled,
+                            isBusy && !isUnavailable && styles.qtyDisabled,
+                          ]}
+                          disabled={isBusy || isUnavailable}
+                          onPress={() => updateCartQuantity(item.id, 1)}
+                        >
+                          <Text style={[styles.addBtnText, isUnavailable && styles.addBtnTextDisabled]}>
+                            {!shop.is_open ? 'Closed' : item.stock_qty === 0 ? 'Out' : 'Add'}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })()}
                   </View>
                 );
               })}
@@ -604,7 +611,9 @@ const styles = StyleSheet.create({
   stockText: { color: '#0F766E', fontWeight: '600' },
   oosText: { color: '#B91C1C', fontWeight: '700' },
   addBtn: { backgroundColor: '#0F766E', paddingHorizontal: 14, paddingVertical: 7, borderRadius: 8 },
+  addBtnDisabled: { backgroundColor: '#E2E8F0' },
   addBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 13 },
+  addBtnTextDisabled: { color: '#64748B' },
   qtyGroup: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   qtyBtn: { width: 30, height: 30, borderRadius: 8, backgroundColor: '#0F766E', alignItems: 'center', justifyContent: 'center' },
   qtyBtnText: { color: '#FFFFFF', fontWeight: '800', fontSize: 16 },

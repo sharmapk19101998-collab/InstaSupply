@@ -1,5 +1,7 @@
+import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from '../../lib/supabase';
 import { CustomerProfile, Profile } from '../../types/domain';
 import { CatalogScreen } from './CatalogScreen';
@@ -11,6 +13,7 @@ interface Props {
 }
 
 export function CustomerShell({ profile, userEmail }: Props) {
+  const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<'browse' | 'orders'>('browse');
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [customerProfile, setCustomerProfile] = useState<CustomerProfile | null>(null);
@@ -28,7 +31,8 @@ export function CustomerShell({ profile, userEmail }: Props) {
 
   return (
     <View style={styles.root}>
-      <View style={styles.header}>
+      <StatusBar style="light" />
+      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <View>
           <Text style={styles.headerTitle}>{profile.full_name} (Customer)</Text>
           <Text style={styles.headerSub}>
