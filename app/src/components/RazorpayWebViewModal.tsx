@@ -42,7 +42,7 @@ export function RazorpayWebViewModal({
       key: keyId,
       amount: amountPaise,
       currency: 'INR',
-      name: 'InstaSupply Local Market',
+      name: 'QuickDrop Local Market',
       description: 'Unified Multi-Shop Order',
       order_id: razorpayOrderId,
       prefill: {

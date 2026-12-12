@@ -1,5 +1,5 @@
 /**
- * Automated Verification Suite for InstaSupply's 4 "Must Always Be True" Invariants:
+ * Automated Verification Suite for QuickDrop's 4 "Must Always Be True" Invariants:
  *   1. Nobody pays for something they do not receive.
  *   2. The app always knows exactly what each shop is owed (what it handed over, and nothing more).
  *   3. Customers, shops, and drivers see only what is theirs (RLS-enforced).

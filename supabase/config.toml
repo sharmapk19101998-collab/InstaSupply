@@ -1,5 +1,5 @@
-# Supabase Project Configuration — InstaSupply Marketplace
-project_id = "instasupply"
+# Supabase Project Configuration — QuickDrop Marketplace
+project_id = "quickdrop"
 
 [api]
 enabled = true

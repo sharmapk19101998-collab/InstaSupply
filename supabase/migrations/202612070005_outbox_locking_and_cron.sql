@@ -56,9 +56,9 @@ grant execute on function public.record_refund_manual_escalation(uuid, uuid, tex
 do $$
 begin
   if exists (select 1 from pg_extension where extname = 'pg_cron') then
-    if not exists (select 1 from cron.job where jobname = 'instasupply-due-timeouts') then
+    if not exists (select 1 from cron.job where jobname = 'quickdrop-due-timeouts') then
       perform cron.schedule(
-        'instasupply-due-timeouts',
+        'quickdrop-due-timeouts',
         '* * * * *',
         'select public.process_due_timeouts();'
       );

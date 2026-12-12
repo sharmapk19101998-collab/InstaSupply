@@ -1,4 +1,4 @@
-# InstaSupply Proof of Invariants
+# QuickDrop Proof of Invariants
 
 Verified live against Supabase Cloud project `jgywzoqrynyalaicfuov` (`ap-south-1`, `https://jgywzoqrynyalaicfuov.supabase.co`) after applying migrations `202612070001` through `202612070006` and `supabase/seed.sql`.
 

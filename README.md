@@ -1,4 +1,4 @@
-# InstaSupply Marketplace (Local Multi-Merchant App)
+# QuickDrop Marketplace (Local Multi-Merchant App)
 
 Mobile marketplace app connecting customers with local shops (Grocery, Pharmacy, Pet Supplies) and delivery drivers in Indiranagar, Bengaluru. Built with **React Native (Expo TypeScript)**, **Supabase** (Postgres 17, Auth, RLS, Storage, Vault, `pg_cron`, `pg_net`, Edge Functions), and **Razorpay Test Mode** (`react-native-webview` in INR).
 
@@ -26,7 +26,7 @@ Mobile marketplace app connecting customers with local shops (Grocery, Pharmacy,
 - **Database & Schema**: Migrations `202612070001`–`202612070006` and `supabase/seed.sql` applied on `https://jgywzoqrynyalaicfuov.supabase.co`.
 - **Edge Functions (`ACTIVE`)**: `create-razorpay-order` (`verify_jwt: true`), `verify-razorpay-payment` (`verify_jwt: true`), `razorpay-webhook` (`verify_jwt: false`), and `process-refund-outbox` (`verify_jwt: false`) are deployed with Test Mode Razorpay credentials and `INTERNAL_CRON_SECRET`.
 - **Razorpay Test Mode & Webhooks**: Standard Checkout WebView + server-side payment verification and 4-event webhook (`payment.captured`, `payment.failed`, `refund.processed`, `refund.failed`) configured at `https://jgywzoqrynyalaicfuov.supabase.co/functions/v1/razorpay-webhook` and verified end-to-end (including partial/full refunds).
-- **Scheduled Background Workers**: `pg_cron` (`1.6.4`), `pg_net` (`0.20.4`), and `supabase_vault` (`0.3.2`) are enabled with `INTERNAL_CRON_SECRET` stored in Vault; `instasupply-due-timeouts` and `instasupply-process-refund-outbox` run every minute (`* * * * *`), returning HTTP `200`.
+- **Scheduled Background Workers**: `pg_cron` (`1.6.4`), `pg_net` (`0.20.4`), and `supabase_vault` (`0.3.2`) are enabled with `INTERNAL_CRON_SECRET` stored in Vault; `quickdrop-due-timeouts` and `quickdrop-process-refund-outbox` run every minute (`* * * * *`), returning HTTP `200`.
 - **Security Verification**:
   - Unauthenticated, invalid-signature, or invalid-`x-cron-secret` POST calls to all 4 Edge Functions return `HTTP 401`.
   - Postgres RLS enforces tenant/role isolation across customers, shops, and drivers, and all 9 internal/payment/reconciliation `SECURITY DEFINER` RPCs restrict execution strictly to `service_role`.

@@ -58,7 +58,7 @@ export function LoginScreen() {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.hero}>
-        <Text style={styles.brand}>InstaSupply</Text>
+        <Text style={styles.brand}>QuickDrop</Text>
         <Text style={styles.subtitle}>Local Multi-Merchant Marketplace · Indiranagar</Text>
       </View>
 

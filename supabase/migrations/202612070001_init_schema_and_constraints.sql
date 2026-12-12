@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Migration 0001: Core Schema, Constraints, Indexes, and Storage Bucket
--- InstaSupply Local Multi-Merchant Marketplace
+-- QuickDrop Local Multi-Merchant Marketplace
 -- =============================================================================
 
 create extension if not exists pgcrypto with schema extensions;

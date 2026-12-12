@@ -1,4 +1,4 @@
-# Architecture & Product Decisions — InstaSupply Marketplace
+# Architecture & Product Decisions — QuickDrop Marketplace
 
 *Version 1 (committed prior to any code; updated throughout implementation).*
 
